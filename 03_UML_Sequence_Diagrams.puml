@@ -1,0 +1,120 @@
+@startuml
+title Sequence Diagram 1: Student Submitting a Service Request
+actor Student
+participant "Web UI" as UI
+participant "RequestController" as Ctrl
+participant "RequestService" as Svc
+database "SSMS Database" as DB
+participant "NotificationService" as Notif
+
+Student -> UI : Fill request form & attach files
+activate UI
+UI -> Ctrl : POST /api/requests (JWT, payload, files)
+activate Ctrl
+Ctrl -> Ctrl : Validate JWT & input schema
+
+alt Invalid Input or File Type
+  Ctrl --> UI : 400 Bad Request (Validation Errors)
+  UI --> Student : Display validation error messages
+else Valid Input
+  Ctrl -> Svc : createServiceRequest(studentId, payload, files)
+  activate Svc
+  Svc -> Svc : generateReferenceNumber("PU-SSMS-2026-XXXX")
+  Svc -> DB : INSERT INTO service_requests
+  activate DB
+  DB --> Svc : requestId
+  deactivate DB
+  opt Attachments Included
+    Svc -> DB : INSERT INTO attachments
+    activate DB
+    DB --> Svc : attachmentIds
+    deactivate DB
+  end
+  Svc -> DB : INSERT INTO request_statuses (SUBMITTED)
+  Svc -> DB : INSERT INTO audit_logs (CREATE_REQUEST)
+  Svc -> Notif : sendSubmissionReceipt(studentEmail, refNumber)
+  activate Notif
+  Notif --> Svc : Queued
+  deactivate Notif
+  Svc --> Ctrl : RequestSummaryDTO (refNumber, status)
+  deactivate Svc
+  Ctrl --> UI : 201 Created (refNumber)
+  deactivate Ctrl
+  UI --> Student : Show confirmation & reference number
+  deactivate UI
+end
+@enduml
+
+@startuml
+title Sequence Diagram 2: Departmental Officer Processing & Resolving a Request
+actor "Departmental Officer" as Officer
+participant "Officer Dashboard UI" as UI
+participant "RequestController" as Ctrl
+participant "RequestService" as Svc
+database "SSMS Database" as DB
+participant "NotificationService" as Notif
+
+Officer -> UI : Select assigned request & submit resolution
+activate UI
+UI -> Ctrl : PATCH /api/requests/{id}/resolve (JWT, status, notes)
+activate Ctrl
+Ctrl -> Ctrl : Verify Officer Role & Department Ownership
+
+alt Unauthorized Department Access
+  Ctrl --> UI : 403 Forbidden
+  UI --> Officer : Show access denied error
+else Authorized Officer
+  Ctrl -> Svc : resolveServiceRequest(requestId, officerId, notes)
+  activate Svc
+  Svc -> DB : SELECT current_status FROM service_requests WHERE id = requestId
+  activate DB
+  DB --> Svc : IN_PROGRESS
+  deactivate DB
+  Svc -> DB : UPDATE service_requests SET current_status = 'RESOLVED', resolved_at = NOW()
+  Svc -> DB : INSERT INTO request_statuses (IN_PROGRESS -> RESOLVED)
+  Svc -> DB : INSERT INTO audit_logs (RESOLVE_REQUEST)
+  Svc -> Notif : notifyStudentResolution(studentId, refNumber)
+  activate Notif
+  Notif --> Svc : Dispatched
+  deactivate Notif
+  Svc --> Ctrl : UpdatedRequestDTO
+  deactivate Svc
+  Ctrl --> UI : 200 OK
+  deactivate Ctrl
+  UI --> Officer : Display updated status & resolution confirmation
+  deactivate UI
+end
+@enduml
+
+@startuml
+title Sequence Diagram 3: Student Tracking a Service Request
+actor Student
+participant "Student Portal UI" as UI
+participant "TrackingController" as Ctrl
+participant "RequestService" as Svc
+database "SSMS Database" as DB
+
+Student -> UI : Enter Reference Number or select active request
+activate UI
+UI -> Ctrl : GET /api/requests/track/{refNumber} (JWT)
+activate Ctrl
+Ctrl -> Svc : getRequestTimeline(refNumber, studentId)
+activate Svc
+Svc -> DB : SELECT request, status_history, attachments WHERE ref_number = refNumber
+activate DB
+alt Request Not Found or Belongs to Another Student
+  DB --> Svc : Null / Access Mismatch
+  Svc --> Ctrl : NotFoundOrForbiddenException
+  Ctrl --> UI : 404 Not Found
+  UI --> Student : Display "Request not found" message
+else Request Found & Owned by Student
+  DB --> Svc : RequestDetails + Ordered StatusHistory
+  deactivate DB
+  Svc --> Ctrl : RequestTrackingDTO
+  deactivate Svc
+  Ctrl --> UI : 200 OK (JSON timeline)
+  deactivate Ctrl
+  UI --> Student : Render current status badge & chronological timeline
+  deactivate UI
+end
+@enduml

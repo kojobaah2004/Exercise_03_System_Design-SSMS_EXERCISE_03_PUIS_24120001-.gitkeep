@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net" modified="2026-12-08T14:00:00.000Z" agent="SSMS-Architect" version="24.0.0">
+  <diagram id="arch-diagram" name="SSMS Layered Architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Pentecost University SSMS - Layered N-Tier &amp; MVC System Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="220" y="20" width="700" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer1" value="1. Presentation Layer (Client Tier - React / TypeScript SPA)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="120" y="70" width="680" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="ui1" value="Student Portal UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="150" y="110" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="ui2" value="Officer &amp; Supervisor UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="380" y="110" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="ui3" value="System Admin Console" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="620" y="110" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer2" value="2. Application / Business Logic Layer (REST API, Controllers &amp; Domain Services)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="120" y="220" width="680" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="svc1" value="Request &amp; Workflow Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="145" y="265" width="145" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="svc2" value="Assignment &amp; SLA Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="310" y="265" width="145" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="svc3" value="Reporting &amp; Analytics Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="475" y="265" width="145" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="svc4" value="Audit &amp; Notification Dispatcher" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="640" y="265" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer3" value="3. Data Access Layer (ORM Repositories &amp; Transaction Manager)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="120" y="400" width="680" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="dal" value="UserRepo | RequestRepo | DepartmentRepo | StatusHistoryRepo | AuditLogRepo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="160" y="435" width="600" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer4" value="4. Database &amp; Storage Layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="120" y="530" width="680" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="db1" value="PostgreSQL / MySQL Relational Database (3NF)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="180" y="560" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db2" value="Object / File Storage (Supporting Attachments)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="490" y="560" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sec" value="Cross-Cutting: JWT Authentication &amp; RBAC Security Middleware" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="70" width="220" height="290" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext" value="External Interfaces:&#xa;- University SMTP / SMS Gateway&#xa;- Student Information System (SIS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="400" width="220" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="layer1" target="layer2" style="endArrow=classic;startArrow=classic;html=1;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="layer2" target="layer3" style="endArrow=classic;startArrow=classic;html=1;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="layer3" target="layer4" style="endArrow=classic;startArrow=classic;html=1;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,143 @@
+@startuml
+title Pentecost University SSMS - UML Class Diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+abstract class User {
+  # userId : UUID
+  # fullName : String
+  # email : String
+  # passwordHash : String
+  # role : UserRole
+  # isActive : Boolean
+  # createdAt : DateTime
+  + authenticate(email: String, password: String) : Boolean
+  + updateProfile(details: Map) : void
+  + resetPassword(newHash: String) : void
+}
+
+class Student {
+  - studentId : String
+  - programme : String
+  - academicLevel : Integer
+  - phoneNumber : String
+  + submitRequest(data: RequestDTO) : ServiceRequest
+  + trackRequest(refNumber: String) : ServiceRequest
+  + uploadAttachment(reqId: UUID, file: File) : Attachment
+}
+
+class DepartmentalOfficer {
+  - staffId : String
+  - jobTitle : String
+  - departmentId : UUID
+  + viewAssignedRequests() : List<ServiceRequest>
+  + updateRequestStatus(reqId: UUID, status: StatusEnum, note: String) : RequestStatus
+  + resolveRequest(reqId: UUID, resolutionSummary: String) : void
+}
+
+class Supervisor {
+  - supervisorCode : String
+  + assignRequest(reqId: UUID, officerId: UUID) : void
+  + reassignRequest(reqId: UUID, newOfficerId: UUID, reason: String) : void
+  + monitorOfficerPerformance() : PerformanceMetrics
+  + generateDepartmentReport(dateRange: DateRange) : Report
+}
+
+class SystemAdministrator {
+  - adminLevel : Integer
+  + createUserAccount(userDto: UserDTO) : User
+  + assignUserRole(userId: UUID, role: UserRole) : void
+  + manageDepartment(deptDto: DeptDTO) : Department
+  + manageServiceCategory(catDto: CategoryDTO) : ServiceCategory
+}
+
+class Department {
+  - departmentId : UUID
+  - departmentCode : String
+  - departmentName : String
+  - description : String
+  - isActive : Boolean
+  + getActiveOfficers() : List<DepartmentalOfficer>
+  + getCategories() : List<ServiceCategory>
+}
+
+class ServiceCategory {
+  - categoryId : UUID
+  - categoryName : String
+  - slaHours : Integer
+  - departmentId : UUID
+  + validateCategory() : Boolean
+}
+
+class ServiceRequest {
+  - requestId : UUID
+  - referenceNumber : String
+  - title : String
+  - description : String
+  - priority : PriorityEnum
+  - currentStatus : StatusEnum
+  - submittedAt : DateTime
+  - resolvedAt : DateTime
+  + generateReferenceNumber() : String
+  + changeStatus(newStatus: StatusEnum, actorId: UUID, comment: String) : RequestStatus
+  + addAttachment(fileMeta: Attachment) : void
+}
+
+class Attachment {
+  - attachmentId : UUID
+  - fileName : String
+  - fileType : String
+  - fileSizeBytes : Long
+  - storageUrl : String
+  - uploadedAt : DateTime
+  + validateFile() : Boolean
+}
+
+class RequestStatus {
+  - statusHistoryId : UUID
+  - previousStatus : StatusEnum
+  - newStatus : StatusEnum
+  - remarks : String
+  - changedAt : DateTime
+  + getTimelineEntry() : String
+}
+
+class Notification {
+  - notificationId : UUID
+  - channel : ChannelEnum
+  - subject : String
+  - messageBody : String
+  - isSent : Boolean
+  - sentAt : DateTime
+  + dispatch() : Boolean
+}
+
+class AuditLog {
+  - logId : UUID
+  - actionType : String
+  - entityName : String
+  - entityId : UUID
+  - details : String
+  - ipAddress : String
+  - timestamp : DateTime
+  + recordEntry() : void
+}
+
+User <|-- Student
+User <|-- DepartmentalOfficer
+DepartmentalOfficer <|-- Supervisor
+User <|-- SystemAdministrator
+
+Department "1" o-- "1..*" DepartmentalOfficer : employs >
+Department "1" *-- "1..*" ServiceCategory : owns >
+
+Student "1" --> "0..*" ServiceRequest : submits >
+Department "1" --> "0..*" ServiceRequest : handles >
+ServiceCategory "1" --> "0..*" ServiceRequest : classifies >
+DepartmentalOfficer "0..1" --> "0..*" ServiceRequest : assigned to >
+
+ServiceRequest "1" *-- "0..*" Attachment : contains >
+ServiceRequest "1" *-- "1..*" RequestStatus : tracks history >
+ServiceRequest "1" --> "0..*" Notification : triggers >
+User "1" --> "0..*" AuditLog : generates >
+@enduml

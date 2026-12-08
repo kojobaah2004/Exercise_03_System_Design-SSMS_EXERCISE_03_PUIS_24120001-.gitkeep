@@ -1,0 +1,65 @@
+@startuml
+title Pentecost University SSMS - UML Use Case Diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Student" as Student
+actor "Departmental Officer" as Officer
+actor "Departmental Supervisor" as Supervisor
+actor "System Administrator" as Admin
+actor "Notification Gateway" as Notif <<Secondary>>
+
+Supervisor --|> Officer
+
+rectangle "Pentecost University Student Service Management System (SSMS)" {
+  usecase "UC-01: Register & Authenticate User" as UC01
+  usecase "UC-02: Submit Service Request" as UC02
+  usecase "UC-03: Upload Supporting Documents" as UC03
+  usecase "UC-04: Generate Unique Reference Number" as UC04
+  usecase "UC-05: Track Service Request Status" as UC05
+  usecase "UC-06: View Departmental Request Queue" as UC06
+  usecase "UC-07: Update Request Status & Add Notes" as UC07
+  usecase "UC-08: Resolve Service Request" as UC08
+  usecase "UC-09: Assign / Reassign Service Request" as UC09
+  usecase "UC-10: Monitor Departmental Performance" as UC10
+  usecase "UC-11: Generate Departmental Reports" as UC11
+  usecase "UC-12: Manage User Accounts & Roles" as UC12
+  usecase "UC-13: Manage Departments & Categories" as UC13
+  usecase "UC-14: Send Status Notification" as UC14
+  usecase "UC-15: Record Audit Log" as UC15
+}
+
+Student --> UC01
+Student --> UC02
+Student --> UC05
+
+Officer --> UC01
+Officer --> UC06
+Officer --> UC07
+Officer --> UC08
+
+Supervisor --> UC09
+Supervisor --> UC10
+Supervisor --> UC11
+
+Admin --> UC01
+Admin --> UC12
+Admin --> UC13
+
+UC02 ..> UC01 : <<include>>
+UC02 ..> UC04 : <<include>>
+UC02 ..> UC15 : <<include>>
+UC03 ..> UC02 : <<extend>>
+
+UC07 ..> UC01 : <<include>>
+UC07 ..> UC15 : <<include>>
+UC08 ..> UC01 : <<include>>
+UC08 ..> UC14 : <<include>>
+UC08 ..> UC15 : <<include>>
+
+UC09 ..> UC01 : <<include>>
+UC09 ..> UC15 : <<include>>
+
+UC14 --> Notif
+@enduml

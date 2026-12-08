@@ -1,0 +1,53 @@
+<mxfile host="app.diagrams.net" modified="2026-12-08T14:05:00.000Z" agent="SSMS-Architect" version="24.0.0">
+  <diagram id="erd-diagram" name="SSMS Entity Relationship Diagram">
+    <mxGraphModel dx="1300" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="950">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="erd_title" value="Pentecost University SSMS - Database Entity Relationship Diagram (ERD - 3NF)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="300" y="15" width="760" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="users" value="USERS&#xa;---&#xa;PK user_id : UUID&#xa;full_name : VARCHAR(120)&#xa;email : VARCHAR(150) [UQ]&#xa;password_hash : VARCHAR(255)&#xa;role : ENUM&#xa;is_active : BOOLEAN&#xa;created_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="70" width="210" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="students" value="STUDENTS&#xa;---&#xa;PK student_record_id : UUID&#xa;FK user_id : UUID [UQ]&#xa;student_id_number : VARCHAR(30) [UQ]&#xa;programme : VARCHAR(100)&#xa;academic_level : INT&#xa;phone_number : VARCHAR(20)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="230" height="145" as="geometry"/>
+        </mxCell>
+        <mxCell id="departments" value="DEPARTMENTS&#xa;---&#xa;PK department_id : UUID&#xa;department_code : VARCHAR(20) [UQ]&#xa;department_name : VARCHAR(100) [UQ]&#xa;description : TEXT&#xa;is_active : BOOLEAN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="340" y="70" width="230" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="categories" value="SERVICE_CATEGORIES&#xa;---&#xa;PK category_id : UUID&#xa;FK department_id : UUID&#xa;category_name : VARCHAR(100)&#xa;sla_hours : INT&#xa;is_active : BOOLEAN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="70" width="220" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="requests" value="SERVICE_REQUESTS&#xa;---&#xa;PK request_id : UUID&#xa;reference_number : VARCHAR(30) [UQ]&#xa;FK student_record_id : UUID&#xa;FK department_id : UUID&#xa;FK category_id : UUID&#xa;FK assigned_officer_id : UUID (NULL)&#xa;title : VARCHAR(150)&#xa;description : TEXT&#xa;priority : ENUM&#xa;current_status : ENUM&#xa;submitted_at : TIMESTAMP&#xa;resolved_at : TIMESTAMP (NULL)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="360" y="260" width="250" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="assignments" value="REQUEST_ASSIGNMENTS&#xa;---&#xa;PK assignment_id : UUID&#xa;FK request_id : UUID&#xa;FK officer_user_id : UUID&#xa;FK assigned_by_user_id : UUID&#xa;assigned_at : TIMESTAMP&#xa;reassignment_reason : TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="250" width="230" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="statuses" value="REQUEST_STATUSES&#xa;---&#xa;PK status_history_id : UUID&#xa;FK request_id : UUID&#xa;FK changed_by_user_id : UUID&#xa;previous_status : ENUM&#xa;new_status : ENUM&#xa;remarks : TEXT&#xa;changed_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="410" width="230" height="145" as="geometry"/>
+        </mxCell>
+        <mxCell id="attachments" value="ATTACHMENTS&#xa;---&#xa;PK attachment_id : UUID&#xa;FK request_id : UUID&#xa;file_name : VARCHAR(255)&#xa;file_type : VARCHAR(50)&#xa;file_size_bytes : BIGINT&#xa;storage_url : TEXT&#xa;uploaded_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="480" width="230" height="145" as="geometry"/>
+        </mxCell>
+        <mxCell id="notifications" value="NOTIFICATIONS&#xa;---&#xa;PK notification_id : UUID&#xa;FK recipient_user_id : UUID&#xa;FK request_id : UUID&#xa;channel : ENUM&#xa;subject : VARCHAR(150)&#xa;message_body : TEXT&#xa;is_sent : BOOLEAN&#xa;sent_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="360" y="540" width="240" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit" value="AUDIT_LOGS&#xa;---&#xa;PK log_id : UUID&#xa;FK actor_user_id : UUID&#xa;action_type : VARCHAR(60)&#xa;entity_name : VARCHAR(60)&#xa;entity_id : UUID&#xa;details : TEXT&#xa;ip_address : VARCHAR(45)&#xa;created_at : TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="580" width="230" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="1 : 0..1" edge="1" parent="1" source="users" target="students" style="endArrow=ERone;startArrow=ERone;html=1;"/>
+        <mxCell id="r2" value="1 : 1..*" edge="1" parent="1" source="departments" target="categories" style="endArrow=ERmany;startArrow=ERone;html=1;"/>
+        <mxCell id="r3" value="1 : 0..*" edge="1" parent="1" source="students" target="requests" style="endArrow=ERmany;startArrow=ERone;html=1;"/>
+        <mxCell id="r4" value="1 : 0..*" edge="1" parent="1" source="departments" target="requests" style="endArrow=ERmany;startArrow=ERone;html=1;"/>
+        <mxCell id="r5" value="1 : 0..*" edge="1" parent="1" source="categories" target="requests" style="endArrow=ERmany;startArrow=ERone;html=1;"/>
+        <mxCell id="r6" value="1 : 0..*" edge="1" parent="1" source="requests" target="assignments" style="endArrow=ERmany;startArrow=ERone;html=1;"/>
+        <mxCell id="r7" value="1 : 1..*" edge="1" parent="1" source="requests" target="statuses" style="endArrow=ERmany;startArrow=ERone;html=1;"/>
+        <mxCell id="r8" value="1 : 0..*" edge="1" parent="1" source="requests" target="attachments" style="endArrow=ERmany;startArrow=ERone;html=1;"/>
+        <mxCell id="r9" value="1 : 0..*" edge="1" parent="1" source="requests" target="notifications" style="endArrow=ERmany;startArrow=ERone;html=1;"/>
+        <mxCell id="r10" value="1 : 0..*" edge="1" parent="1" source="users" target="audit" style="endArrow=ERmany;startArrow=ERone;html=1;"/>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,67 @@
+@startuml
+title Activity Diagram 1: Service Request Submission & Routing Workflow
+|Student|
+start
+:Authenticate into SSMS Portal;
+:Select Target Department & Service Category;
+:Enter Request Title, Description & Priority;
+if (Attach Supporting Documents?) then ([yes])
+  :Upload PDF/JPG/PNG Documents;
+else ([no])
+endif
+:Submit Service Request;
+
+|SSMS System|
+:Validate Form Fields & File Attachments;
+if (Validation Passed?) then ([no])
+  |Student|
+  :Review & Correct Input Errors;
+  stop
+else ([yes])
+  |SSMS System|
+  :Generate Unique Reference Number;
+  :Persist Request Record (Status = SUBMITTED);
+  :Create Initial Status History & Audit Log;
+  :Route Request to Target Department Queue;
+  :Send Submission Confirmation Notification;
+endif
+
+|Departmental Officer|
+:Receive New Request Alert in Queue;
+:Acknowledge & Begin Review (Status = IN_REVIEW);
+stop
+@enduml
+
+@startuml
+title Activity Diagram 2: Service Request Assignment & Resolution Workflow
+|Departmental Supervisor|
+start
+:Review Incoming Departmental Queue;
+:Assign Request to Departmental Officer;
+
+|SSMS System|
+:Update Assigned Officer ID;
+:Log Assignment in Audit Trail;
+:Notify Assigned Officer;
+
+|Departmental Officer|
+:Examine Request Details & Attachments;
+if (Information Sufficient?) then ([no])
+  :Request Clarification from Student (Status = PENDING_INFO);
+  |SSMS System|
+  :Notify Student of Pending Information;
+  |Departmental Officer|
+  :Await Student Response;
+else ([yes])
+  :Process Service Request (Status = IN_PROGRESS);
+  :Record Resolution Details & Mark RESOLVED;
+  |SSMS System|
+  :Update Status to RESOLVED & Timestamp;
+  :Record Status History & Audit Log;
+  :Dispatch Resolution Notification to Student;
+endif
+
+|Student|
+:View Resolution & Close / Confirm Ticket;
+stop
+@enduml
